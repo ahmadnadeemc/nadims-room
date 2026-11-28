@@ -31,6 +31,7 @@ ap.add_argument("--threads", type=int, default=0, help="0 = all CPU threads")
 ap.add_argument("--device", choices=["gpu", "cpu"], default="gpu")
 ap.add_argument("--preset", default=None, help="override the lighting preset of the chosen views")
 ap.add_argument("--suffix", default="")
+ap.add_argument("--name", default="founder_studio", help="file name for exported 3D files")
 args = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
 
 D = json.loads(Path(args.model).read_text(encoding="utf-8"))
@@ -412,7 +413,7 @@ wanted = [] if args.views == "none" else views if args.views == "all" else [v fo
 if args.export:
     models = ROOT / "out" / "models"
     models.mkdir(parents=True, exist_ok=True)
-    apply_preset("meeting")
+    apply_preset("meeting" if "meeting" in D["presets"] else next(iter(D["presets"])))
     apply_visibility(["layer:exterior", "layer:subject", "layer:blind"])
     for ob, part in objects:
         ob.hide_viewport = False
@@ -420,8 +421,8 @@ if args.export:
     for ob, part in objects:
         if part["layer"] not in ("exterior", "subject", "blind"):
             ob.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=str(models / "founder_studio.glb"), export_format="GLB", use_selection=True, export_apply=True, export_extras=True)
-    bpy.ops.wm.obj_export(filepath=str(models / "founder_studio.obj"), export_selected_objects=True, apply_modifiers=True, path_mode="COPY",
+    bpy.ops.export_scene.gltf(filepath=str(models / f"{args.name}.glb"), export_format="GLB", use_selection=True, export_apply=True, export_extras=True)
+    bpy.ops.wm.obj_export(filepath=str(models / f"{args.name}.obj"), export_selected_objects=True, apply_modifiers=True, path_mode="COPY",
                           forward_axis="NEGATIVE_Z", up_axis="Y")
     # .blend keeps the lights and a camera for every named view
     for v in views:
@@ -441,7 +442,7 @@ if args.export:
     for img_ in bpy.data.images:
         if img_.source == "FILE" and not img_.packed_file:
             img_.pack()
-    bpy.ops.wm.save_as_mainfile(filepath=str(models / "founder_studio.blend"), compress=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(models / f"{args.name}.blend"), compress=True)
     scene.camera = cam
     print("EXPORTED", models, flush=True)
 

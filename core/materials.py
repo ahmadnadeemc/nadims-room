@@ -101,6 +101,20 @@ def library(P):
         "led_white": _m("#f4f7ff", 0.5, draw="#e8eefc", emit=3.0),
         "led_violet": _m("#8a5cff", 0.5, draw="#a58cf0", emit=4.0),
         "led_green": _m("#3dff8a", 0.5, draw="#66d995", emit=3.0),
+        # phone (finish colours are approximate)
+        "ip_frame": _m("#c65a22", 0.36, 0.92, draw="#c65a22"),
+        "ip_back": _m("#d96d33", 0.3, 0.35, draw="#d96d33"),
+        "ip_ring": _m("#d4733c", 0.2, 1.0, draw="#d4733c"),
+        "ip_mark": _m("#e9955f", 0.12, 1.0, draw="#e9955f"),
+        "ip_glass": _m("#030304", 0.04, draw="#222327"),
+        "ip_lensglass": _m("#05070c", 0.03, 0.35, draw="#161b26"),
+        "ip_ring_dark": _m("#171a21", 0.24, 0.8, draw="#30343d"),
+        "ip_hole": _m("#010101", 0.9, draw="#0d0d0d"),
+        "ip_steel": _m("#c6c9ce", 0.22, 1.0, draw="#c6c9ce"),
+        "ip_antenna": _m("#9a8f88", 0.5, 0.2, draw="#9a8f88"),
+        "ip_flash": _m("#e8e0c4", 0.18, draw="#e8e0c4"),
+        "ip_led": _m("#f0c860", 0.3, 0.2, draw="#f0c860"),
+        "ip_floor": _m("#14161a", 0.42, draw="#14161a"),
         # planting
         "leaf_deep": _m("#ffffff", 0.3, draw="#5e8c5a", tex="leaf_deep", screen=True),
         "leaf_mid": _m("#ffffff", 0.34, draw="#7da971", tex="leaf_mid", screen=True),
@@ -137,6 +151,7 @@ def library(P):
         M[name] = _m("#ffffff", 0.45, draw="#55575c", tex=name, screen=True)
     for name in ("rgb_strip", "scr_phone", "scr_pad"):
         M[name] = _m("#ffffff", 0.3, draw="#6a6f9a", tex=name, emit=1.3, screen=True, unlit=True)
+    M["scr_iphone"] = _m("#ffffff", 0.1, draw="#34506e", tex="scr_iphone", emit=1.0, screen=True, unlit=True)
     M["brand"] = _m("#ffffff", 0.5, draw="#c6a773", tex="brand", emit=1.2, screen=True, unlit=True)
     base = {"m_counter": "timber", "m_cabinet": "timber", "m_cabinet_body": "timber_dark", "m_shelf": "timber",
             "m_shelf_back": "timber_dark", "m_desk": "timber", "m_panel": "charcoal"}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asset studio</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #1b1d22; color: #e8e6e1; font: 14px/1.5 system-ui, sans-serif; display: grid; grid-template-columns: 1fr 300px; height: 100vh; }
+  #view { position: relative; min-width: 0; }
+  canvas { display: block; width: 100%; height: 100%; }
+  aside { border-left: 1px solid #33363d; padding: 18px; overflow: auto; background: #202228; }
+  h1 { font-size: 18px; margin: 0 0 2px; }
+  h2 { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #c9a46a; margin: 20px 0 8px; }
+  p { color: #a7a9b0; margin: 0; font-size: 12.5px; }
+  button { display: block; width: 100%; text-align: left; margin: 0 0 6px; padding: 8px 10px; border: 1px solid #383b43; border-radius: 6px; background: #292c33; color: inherit; cursor: pointer; }
+  button.on { background: #c9a46a; border-color: #c9a46a; color: #17181b; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td { padding: 4px 0; border-bottom: 1px solid #31343b; }
+  td + td { text-align: right; font-variant-numeric: tabular-nums; }
+  a { color: #c9a46a; }
+  @media (max-width: 700px) { body { grid-template-columns: 1fr; grid-template-rows: 62vh auto; height: auto; } aside { border-left: 0; } }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="view"></div>
+<aside>
+  <h1 id="title">Loading</h1>
+  <p>Drag to turn, scroll to zoom. This preview is approximate; a cloud render shows true reflections.</p>
+  <h2>Finish (colours approximate)</h2><div id="finishes"></div>
+  <h2>Views</h2><div id="views"></div>
+  <h2>Sizes from Apple's drawing (mm)</h2><table id="dims"></table>
+  <p style="margin-top:14px">The Apple logo is left out; a plain ring marks its position.<br><a href="index.html">Back to the room</a></p>
+</aside>
+<script type="module" src="asset.js"></script>
+</body>
+</html>

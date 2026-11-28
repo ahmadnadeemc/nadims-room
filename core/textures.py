@@ -656,7 +656,37 @@ def make_scr_pad():
     return im
 
 
+def make_scr_iphone():
+    """Original lock-screen artwork at the display's proportions."""
+    w, h = 660, 1434
+    yy, xx = np.mgrid[0:h, 0:w].astype(float)
+    base = ramp(yy / h, [(0, (7, 9, 22)), (0.45, (20, 20, 52)), (0.75, (58, 30, 66)), (1, (18, 10, 24))])
+    for cx, cy, rx, ry, col in ((130, 960, 420, 250, (240, 112, 44)), (560, 780, 330, 280, (96, 76, 220)), (400, 1180, 420, 190, (226, 60, 110)), (80, 560, 260, 220, (30, 110, 170))):
+        g = np.exp(-(((xx - cx) / rx) ** 2 + ((yy - cy + 46 * np.sin(xx / 90.0)) / ry) ** 2) * 2.1)
+        base = base + g[..., None] * (np.array(col, dtype=float) - base) * 0.78
+    im = img(base)
+    d = ImageDraw.Draw(im, "RGBA")
+    d.text((330, 168), "Saturday 28 November", font=font(34, "segoeui.ttf"), fill=(235, 236, 244, 230), anchor="mm")
+    d.text((330, 300), "9:41", font=font(188, "segoeuib.ttf"), fill=(250, 250, 255, 238), anchor="mm")
+    d.text((56, 66), "9:41", font=font(30, "segoeuib.ttf"), fill=(255, 255, 255, 235), anchor="lm")
+    for i in range(4):
+        d.rounded_rectangle([516 + i * 13, 74 - i * 5, 524 + i * 13, 78], 2, fill=(255, 255, 255, 235))
+    d.rounded_rectangle([578, 54, 628, 78], 7, outline=(255, 255, 255, 200), width=3)
+    d.rounded_rectangle([583, 59, 614, 73], 4, fill=(255, 255, 255, 235))
+    d.rounded_rectangle([44, 1060, 616, 1190], 34, fill=(255, 255, 255, 44))
+    d.text((80, 1096), "Studio", font=font(32, "segoeuib.ttf"), fill=(255, 255, 255, 235), anchor="lm")
+    d.text((80, 1146), "Recording starts at 10:30", font=font(30), fill=(235, 235, 245, 220), anchor="lm")
+    for x in (100, 560):
+        d.ellipse([x - 46, 1270, x + 46, 1362], fill=(0, 0, 0, 110))
+    d.rectangle([92, 1296, 108, 1336], fill=(255, 255, 255, 230))
+    d.rounded_rectangle([536, 1298, 584, 1334], 8, outline=(255, 255, 255, 230), width=4)
+    d.ellipse([550, 1306, 570, 1326], outline=(255, 255, 255, 230), width=4)
+    d.rounded_rectangle([205, 1402, 455, 1413], 5, fill=(255, 255, 255, 235))
+    return im
+
+
 MAKERS = {
+    "scr_iphone": make_scr_iphone,
     **{n[5:]: f for n, f in list(globals().items()) if n.startswith("make_") and (n[5:].startswith(("mark_", "leaf_")) or n[5:] in
        ("brushed", "vent", "pcb", "belt", "pages", "bark", "soil", "keys", "keys_mac", "rgb_strip", "scr_phone", "scr_pad"))},
     "walnut": make_walnut, "oak": make_oak, "floor": make_floor, "fabric": make_fabric, "leather": make_leather, "plaster": make_plaster,

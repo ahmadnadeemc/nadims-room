@@ -25,6 +25,15 @@ changing any Python file.
 | Clearances, connections, battery runtime, cable lengths | Report tab |
 | Click any object | Name, size and notes |
 
+## Single objects (asset studio)
+
+Open <http://127.0.0.1:8820/asset.html> to turn one object by itself. The first is the iPhone 17 Pro Max,
+built in `core/assets/iphone.py` from the figures on Apple's published dimensional drawing (the drawing
+itself is not stored here, the Apple logo is left out, and finish colours are approximate). Rebuild it with
+`python -m core.asset_scene`; render it on a GPU machine with `ASSET=iphone_cosmic_orange bash
+cloud/run_on_gpu.sh` after `python build.py --package`. The phone in the room model is still the earlier
+simple one.
+
 ## Rebuild the files (no GPU needed)
 
 ```

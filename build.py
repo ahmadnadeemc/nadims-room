@@ -44,7 +44,7 @@ def make_package(overrides):
         (models / f"model_{mode}.json").write_text(json.dumps(model_json(dict(overrides, posture=mode)), separators=(",", ":")), encoding="utf-8")
     path = OUT / "cloud_package.zip"
     files = [ROOT / "blender" / "render.py", ROOT / "cloud" / "run_on_gpu.sh", models / "model.json", models / "model_stand.json", models / "model_walk.json"]
-    files += sorted((ROOT / "web" / "tex").glob("*.png"))
+    files += sorted((ROOT / "web" / "tex").glob("*.png")) + sorted(models.glob("asset_*.json"))
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         for f in files:
             z.write(f, f.relative_to(ROOT).as_posix())

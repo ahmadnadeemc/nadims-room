@@ -7,7 +7,9 @@ import sys
 import xml.dom.minidom
 from collections import defaultdict
 
+from core import asset_scene
 from core.analysis import report
+from core.assets import iphone
 from core.drawings import SHEETS, Ctx
 from core.geom import part_bounds, part_footprint, poly_overlap
 from core.model import build_model
@@ -171,6 +173,23 @@ def main():
     check("every material defined", all(p["mat"] in mats for p in m.parts), {p["mat"] for p in m.parts} - set(mats))
     check("every part has a component", all(p["comp"] in m.components for p in m.parts), {p["comp"] for p in m.parts} - set(m.components))
     check("mesh indices valid", all(max(max(f) for f in p["f"]) < len(p["v"]) for p in m.parts if p["t"] == "mesh"))
+    # ---------------------------------------------------- stand-alone phone against Apple's drawing
+    phone = asset_scene.scene("cosmic_orange")
+    parts = [p for p in phone["parts"] if p["layer"] == "iphone"]
+    mm = 25.4
+    body = parts[0]["v"]
+    size = [(max(v[i] for v in body) - min(v[i] for v in body)) * mm for i in range(3)]
+    check("phone body is 77.98 x 8.75 x 163.43 mm", near(size[0], 77.98, 0.05) and near(size[1], 8.75, 0.05) and near(size[2], 163.43, 0.05), size)
+    proud = max(v[1] for p in parts if p["mat"] == "ip_ring" for v in p["v"]) * mm - 4.375
+    check("camera rings stand 2.55 + 1.88 mm above the back", near(proud, 4.43, 0.06), proud)
+    centres = []
+    for p in parts:
+        if p["mat"] == "ip_ring":
+            xs, zs = [v[0] * mm for v in p["v"]], [(v[2] - asset_scene.CZ) * mm for v in p["v"]]
+            if near(max(xs) - min(xs), 17.3, 0.2):
+                centres.append((iphone.HW - (max(xs) + min(xs)) / 2, iphone.HL - (max(zs) + min(zs)) / 2))
+    check("three lenses at Apple's positions", len(centres) == 3 and all(any(near(c[0], x, 0.05) and near(c[1], y, 0.05) for c in centres) for x, y in iphone.CAMERAS), centres)
+    check("every phone material defined", all(p["mat"] in phone["materials"] for p in phone["parts"]))
     # ---------------------------------------------------- drawings
     for ov in ({}, {"soundbar_pos": "sofa", "sub_pos": "under", "sec_display": "none", "disp43": "off", "ent_hinge": "north"}):
         ctx = Ctx(ov)

@@ -70,7 +70,7 @@ function rectOf(poly) {
   return { cx, cy, w: Math.hypot(...e0), d: Math.hypot(...e1), angle: Math.atan2(e0[1], e0[0]) };
 }
 
-function geometry(part, spec) {
+export function geometry(part, spec) {
   let geo;
   if (part.t === 'prism') {
     const h = part.z1 - part.z0;
