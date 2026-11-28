@@ -1,0 +1,9 @@
+﻿scene,exposure_ev,blind_closed,daylight,sun,cove,down,library,under_counter,under_desk,desk_bias,bias,bias_tv,key,fill,rim,reading,pc,band,screen,brand
+Daytime productivity,-0.1,0%,100% 6200K,100% 5400K,25% 4500K,35% 4500K,35% 3200K,off,off,off,off,off,15% 5000K,off,off,off,60% #4fd8ff,20% 6000K,100% 6500K,60% 4000K
+Evening deep work,0.8,35%,5% 9000K,off,60% 2700K,18% 2700K,75% 2700K,50% 2700K,50% 2700K,90% 3000K,80% 3400K,35% 3000K,12% 3500K,off,off,off,70% #4fd8ff,25% #8fb4ff,85% 6000K,60% 4000K
+Professional client meeting,0.35,25%,35% 5600K,off,90% 3500K,90% 3500K,85% 3000K,40% 3000K,20% 3000K,off,off,40% 3500K,65% 4300K,60% 4300K,35% 4000K,off,60% #4fd8ff,20% 5000K,85% 6500K,80% 4000K
+Cinematic content recording,0.75,100%,off,off,30% 2700K,off,114% 2600K,50% 2400K,off,35% 2600K,off,70% 2500K,100% 4300K,35% 4300K,90% 3400K,off,30% #4fd8ff,off,55% 5500K,90% 3500K
+Gaming,1.0,100%,off,off,55% #3a4cff,off,55% #8a45ff,90% #18c8ff,100% #c13bff,120% #2fb7ff,100% #b03cff,120% #3a6bff,8% 4000K,off,off,off,130% #35e2ff,80% #35a9ff,114% 7000K,60% 4000K
+Movie viewing,1.15,100%,off,off,7% 2200K,off,18% 2200K,18% 2200K,12% 2200K,off,off,80% 2700K,off,off,off,off,12% #2a6a80,off,100% 6000K,10% 2500K
+Reading,0.75,50%,off,off,75% 3000K,35% 3000K,80% 2700K,25% 2700K,off,off,off,off,off,off,off,130% 3200K,60% #4fd8ff,off,25% 5000K,35% 3000K
+Relaxation,0.8,65%,off,off,50% 2200K,off,55% 2200K,70% 2200K,55% 2200K,35% 2200K,off,30% 2200K,off,off,off,20% 2200K,15% #ff9a4a,off,30% 4500K,25% 2400K

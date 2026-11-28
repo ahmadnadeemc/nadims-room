@@ -1,0 +1,31 @@
+﻿id,type,route,from,to,model_run_m,order_length_m,specification
+DP1,dp,PC to centre monitor,Desktop DP 1,Centre DP,2.5,3.3,DisplayPort 1.4 certified
+DP2,dp,PC to left monitor,Desktop DP 2,Left DP,1.85,2.5,DisplayPort 1.4 certified
+DP3,dp,PC to right monitor,Desktop DP 3,Right DP,3.49,4.3,"DisplayPort 1.4, 2 m"
+H1,hdmi,PC to television,Desktop HDMI,TV HDMI 1,8.79,10.2,HDMI 2.1 48 Gb/s active optical
+H2,hdmi,Switchable feed to television,Desk panel TV-2,TV HDMI 2,8.47,9.8,HDMI 2.1 48 Gb/s active optical
+H3,hdmi,Switchable feed to soundbar HDMI IN,Desk panel BAR,Soundbar HDMI IN 1,9.39,10.8,"HDMI active optical (IN port only, no eARC)"
+H4,hdmi,PS5 Pro to centre monitor,PS5 Pro,Centre HDMI 1,0.3,0.8,"HDMI 2.1, 1 m"
+H5,hdmi,MacBook dock to right monitor,Dock HDMI,Right HDMI 1,0.43,1.0,"HDMI, 2 m"
+H6,hdmi,MacBook dock to desk panel,Dock,Desk panel,3.05,3.9,"HDMI 2.1, 2 m"
+H7,hdmi,Desk panel to centre monitor (console),Desk panel,Centre HDMI 2,2.04,2.7,"HDMI 2.1, 2 m"
+E1,hdmi,Television eARC to soundbar,TV eARC,Soundbar HDMI OUT/eARC,0.73,1.3,Certified copper High Speed with Ethernet or better (not optical)
+E2,hdmi,Pre-wired spare to Wall D soundbar position,AV cabinet,Wall D counter,4.21,5.1,"Certified copper High Speed with Ethernet, plus pull-string"
+A1,audio,PC optical audio to soundbar,Desktop S/PDIF,Soundbar optical in,9.8,11.3,"TOSLINK (5.1 compressed, no Atmos)"
+A2,audio,Microphone to audio interface,Microphone,Interface input 1,1.36,2.0,"XLR, 3 m with service loop"
+U1,data,Interface USB to desktop,Interface,Desktop,0.49,1.1,"USB-C, 1 m"
+U2,data,Camera USB to desktop,Camera,Desktop,2.78,3.6,"USB 3, 4 m active"
+U3,data,MacBook to dock,MacBook,Dock,0.17,0.7,"Thunderbolt 4, 0.5 m"
+U4,data,MacBook single-cable option to centre monitor,MacBook,Centre USB-C,1.38,2.0,"USB-C with video and 90 W power, 2 m"
+N0,ethernet,Internet service entry,Service entry,Router,4.83,5.8,Fibre / Cat 6A from provider
+N1,ethernet,Router to desktop,Switch,Desktop,9.61,11.1,Cat 6A
+N2,ethernet,Router to television,Switch,Television,1.09,1.7,Cat 6A
+N3,ethernet,Router to PS5 Pro,Switch,PS5 Pro,9.98,11.5,Cat 6A
+PF,power,Inverter / mains feed - distribution board,Distribution board,distribution board,1.06,1.7,"Copper, size by a licensed electrician"
+PE1,power,Essential circuit - desk and centre monitor,Distribution board,desk and centre monitor,7.8,9.1,"Copper, size by a licensed electrician"
+PN1,power,"Normal circuit - desk, side monitors and walking pad",Distribution board,"desk, side monitors and walking pad",11.28,12.9,"Copper, size by a licensed electrician"
+PE2,power,Essential circuit - router and lights,Distribution board,router and lights,6.93,8.1,"Copper, size by a licensed electrician"
+PN2,power,Normal circuit - media and audio,Distribution board,media and audio,13.68,15.6,"Copper, size by a licensed electrician"
+PN3,power,Rear speaker circuit - left and right,Distribution board,left and right,7.34,8.6,"Copper, size by a licensed electrician"
+PE3,power,Essential circuit - ceiling fan,Distribution board,ceiling fan,5.09,6.1,"Copper, size by a licensed electrician"
+PAC,power,Dedicated mains circuit - air conditioner,Distribution board,air conditioner,7.18,8.4,"Copper, size by a licensed electrician"

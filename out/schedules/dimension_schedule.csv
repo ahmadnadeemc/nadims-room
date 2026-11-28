@@ -1,0 +1,86 @@
+﻿group,parameter,description,inches,feet_inches,millimetres,status
+Room,room_w,Internal width (Wall D to Wall B),144,"12'-0""",3658,measured
+Room,room_l,Internal length (Wall C to Wall A),144,"12'-0""",3658,measured
+Room,room_h,Ceiling height,132,"11'-0""",3353,measured
+Room,wall_t,Drawn wall thickness (outside the room),6,"6""",152,design
+Doors,bath_x0,Wall A: Wall D corner to bathroom door,115,"9'-7""",2921,measured
+Doors,bath_w,Bathroom door width,29,"2'-5""",737,measured
+Doors,door_h,Door height (both doors),82,"6'-10""",2083,measured
+Doors,ent_from_a,Wall B: Wall A corner to entrance,17,"1'-5""",432,measured
+Doors,ent_w,Entrance door width,41,"3'-5""",1041,measured
+Doors,leaf_t,Door leaf thickness,1.6,"1 5/8""",41,design
+Doors,casing_w,Door casing face width,2.5,"2 1/2""",64,design
+Doors,casing_t,Door casing projection,0.75,"0 3/4""",19,design
+Window,win_from_d,Wall C: Wall D corner to window,18,"1'-6""",457,measured
+Window,win_w,Window width,72,"6'-0""",1829,measured
+Window,win_h,Window height,72,"6'-0""",1829,measured
+Window,win_sill,Sill height above finished floor,31,"2'-7""",787,measured
+Counter,ctr_a_len,Wall A counter length,101,"8'-5""",2565,brief
+Counter,ctr_d_len,Wall D counter length,144,"12'-0""",3658,brief
+Counter,ctr_depth,Counter depth,16,"1'-4""",406,brief
+Counter,ctr_h,Finished worktop height,30,"2'-6""",762,brief
+Counter,ctr_top_t,Worktop thickness,1.25,"1 1/4""",32,design
+Library,lib_top,Top of upper library,121,"10'-1""",3073,brief
+Library,lib_a_depth,Wall A shelf depth,12,"1'-0""",305,brief
+Library,lib_d_depth,Wall D shelf depth,12,"1'-0""",305,brief
+Library,lib_a_acoustic_depth,Wall A shelf depth above the soundbar (77in and up),10,"10""",254,design
+Library,lib_d_acoustic_depth,Wall D shelf depth over the soundbar bay,10,"10""",254,design
+Library,board_t,Shelf board thickness,0.75,"0 3/4""",19,design
+Library,lib_base,Underside of the upper joinery: clear gap above the counter,37,"3'-1""",940,design
+Air conditioner,ac_y,AC centre along Wall D (centre of wall),72,"6'-0""",1829,measured
+Air conditioner,ac_w,AC indoor unit width,39,"3'-3""",991,assumed
+Air conditioner,ac_h,AC indoor unit height,12,"1'-0""",305,assumed
+Air conditioner,ac_d,AC indoor unit depth,9,"9""",229,assumed
+Air conditioner,ac_gap,Gap between AC top and ceiling,4,"4""",102,assumed
+Television,tv_w,"75in TV body width (QN90F class, 1670 mm)",65.75,"5'-5 3/4""",1670,product
+Television,tv_h,75in TV body height (957 mm),37.7,"3'-1 3/4""",958,product
+Television,tv_t,75in TV panel depth (28 mm),1.1,"1 1/8""",28,product
+Television,tv_bottom,TV lower edge above floor,37,"3'-1""",940,brief
+Desk,desk_h,Desk top height,30,"2'-6""",762,brief
+Desk,desk_t,Desk top thickness,1.5,"1 1/2""",38,design
+Desk,desk_b_len,Wall B wing length (from Wall C),86,"7'-2""",2184,brief
+Desk,desk_b_depth,Wall B standard depth,28,"2'-4""",711,brief
+Desk,desk_c_len,Wall C wing length (to window edge),54,"4'-6""",1372,brief
+Desk,desk_c_end,Depth where desk meets the sofa,23,"1'-11""",584,design
+Desk,desk_cove,Cove apex offset from both walls,32.5,"2'-8 1/2""",826,design
+Desk,desk_ext_depth,Content extension depth,30,"2'-6""",762,design
+Sofa,sofa_d_len,Wall D section length (from Wall C),86,"7'-2""",2184,brief
+Sofa,sofa_depth,Wall D one-piece sofa depth (sleeping width),36,"3'-0""",914,design
+Sofa,sofa_c_run,"Wall C run, counter face to desk",74,"6'-2""",1880,brief
+Sofa,sofa_c_depth,Wall C section depth,30,"2'-6""",762,design
+Sofa,sofa_seat_h,Seat height,17.5,"1'-5 1/2""",444,brief
+Sofa,sofa_back_h,Back height,29,"2'-5""",737,brief
+Sofa,sofa_back_t,Back cushion + frame depth,7,"7""",178,design
+Workstation,mon_dist,Centre screen face from the B/C corner (along diagonal),22,"1'-10""",559,design
+Workstation,mon_bottom,Monitor lower edge when seated,32.8,"2'-8 3/4""",833,design
+Workstation,mon_pull,Screens pulled towards the user (0 = pushed back),0,"0""",0,design
+Workstation,arm_travel,Vertical travel of each jointed arm,20,"1'-8""",508,assumed
+Workstation,mon_c_w,Centre monitor width (718 mm),28.27,"2'-4 1/4""",718,product
+Workstation,mon_c_h,Centre monitor height (418 mm),16.46,"1'-4 1/2""",418,product
+Workstation,mon_c_t,Centre monitor depth without stand (69 mm),2.72,"2 3/4""",69,product
+Workstation,mon_s_w,Side monitor width (713.9 mm),28.11,"2'-4 1/8""",714,product
+Workstation,mon_s_h,Side monitor height (420.1 mm),16.54,"1'-4 1/2""",420,product
+Workstation,mon_s_t,Side monitor depth without stand (61.1 mm),2.41,"2 3/8""",61,product
+Workstation,chair_dist,Chair centre from corner (along diagonal),60,"5'-0""",1524,design
+Workstation,chair_side,Chair sideways offset (+ toward Wall C),0,"0""",0,design
+Workstation,eye_h,Seated eye height,47.5,"3'-11 1/2""",1206,design
+Workstation,user_height,"User height, for standing and walking heights",69,"5'-9""",1753,assumed
+Keyboard platform,kb_w,Detachable keyboard and mouse platform width,32,"2'-8""",813,brief
+Keyboard platform,kb_d,Platform depth,14,"1'-2""",356,brief
+Keyboard platform,kb_t,Platform thickness,0.7,"0 3/4""",18,design
+Walking pad,pad_len,Walking pad length (48-55),52,"4'-4""",1321,brief
+Walking pad,pad_w,Walking pad width (20-24),22,"1'-10""",559,brief
+Walking pad,pad_h,Walking pad height (4-6),5,"5""",127,brief
+Camera,cam_lift,Camera raised above its seat on the centre monitor,0,"0""",0,design
+Camera,cam_side,Camera offset along monitor top,0,"0""",0,design
+Camera,cam_fov,Horizontal field of view (degrees),74,,,design
+Camera,cam_tilt,"Camera tilt (degrees, negative looks down)",-3,,,design
+Camera,key_az,Key light angle off camera axis (degrees),40,,,design
+Camera,key_el,Key light elevation (degrees),28,,,design
+Audio,bar_w,Soundbar width (1232 mm),48.5,"4'-0 1/2""",1232,product
+Audio,bar_h,Soundbar height (71 mm),2.79,"2 3/4""",71,product
+Audio,bar_d,Soundbar depth (138 mm),5.43,"5 3/8""",138,product
+Audio,sub_s,Subwoofer cube side (250 mm),9.84,"9 7/8""",250,product
+Audio,rear_w,Rear speaker width (130 mm),5.1,"5 1/8""",130,product
+Audio,rear_h,Rear speaker height (200 mm),7.9,"7 7/8""",201,product
+Audio,rear_d,Rear speaker depth (140 mm),5.5,"5 1/2""",140,product

@@ -1,0 +1,10 @@
+# rebuilt by build.py, or holding local file paths
+__pycache__/
+*.pyc
+*.blend
+*.blend1
+out/cloud_package.zip
+
+# older pictures kept only on this computer
+out/renders_previous/
+out/renders_cloud_test/

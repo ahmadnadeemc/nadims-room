@@ -1,0 +1,33 @@
+﻿ref,category,item,stated_size_in,envelope_x_in,envelope_y_in,envelope_z_in,envelope_mm,from_wall_D_in,from_wall_C_in,bottom_height_in,status,notes
+ceiling,Architecture,Ceiling,height 132,144.0,144.0,1,3658 x 3658 x 25,0.0,0.0,132,measured,
+floor,Architecture,Floor - wide-plank engineered timber,144 x 144,144.0,144.0,1,3658 x 3658 x 25,0.0,0.0,-1,measured,
+wall_a,Architecture,Wall A (north),144 x 132,156.0,6.0,132,3962 x 152 x 3353,-6.0,144.0,0,measured,
+wall_b,Architecture,Wall B (east),144 x 132,6.0,150.0,132,152 x 3810 x 3353,144.0,-6.0,0,measured,
+wall_c,Architecture,Wall C (south),144 x 132,150.0,6.0,132,3810 x 152 x 3353,-6.0,-6.0,0,measured,
+wall_d,Architecture,Wall D (west),144 x 132,6.0,144.0,132,152 x 3658 x 3353,-6.0,0.0,0,measured,
+decor_a,Decor,Counter object under auxiliary display,,5.4,5.32,5.9,137 x 135 x 150,89.3,131.84,30,design,
+door_bath,Doors,Bathroom door,29 x 82,29.0,3.8,81.5,737 x 97 x 2070,115.0,147.3,0.35,measured,
+casing,Doors,Door casings,2.5 wide,31.5,60.5,84.5,800 x 1537 x 2146,112.5,83.5,0,design,
+door_ent,Doors,Entrance door,41 x 82,3.8,41.0,81.5,97 x 1041 x 2070,142.9,86.0,0.35,measured,
+rug,Furnishing,Low-pile wool rug,30 x 58,30.0,58.0,0.35,762 x 1473 x 9,55.0,60.0,0,design,
+cabinets,Joinery,Closed storage modules + ventilated AV cabinet,16 deep,101.0,144.0,30.08,2565 x 3658 x 764,0.0,0.0,0,design,
+counter,Joinery,Continuous L-shaped timber counter,A 101 x 16 / D 144 x 16 x 30 high,101.0,144.0,1.25,2565 x 3658 x 32,0.0,0.0,28.75,brief,
+riser,Joinery,Corner service column (hinged timber door),"12 x 12, from 37",11.6,12.0,84,295 x 305 x 2134,0.0,132.0,37,design,Concealed vertical cable access; stops at the gap line
+tv_panel,Joinery,Flat media panel behind the screens,89 x 40 x 1/2 (flutes to 1 1/2),89.0,0.9,39.62,2261 x 23 x 1006,12.0,142.6,37,design,No side walls: the screens stand about 3 1/2in off the wall
+gap_band,Joinery,Flush backing band in the clear gap (Walls A and D),7 high x 1/2,101.0,144.0,7,2565 x 3658 x 178,0.0,0.0,30,design,"No uprights, doors or columns come down to the counter"
+subpod,Joinery,Slatted subwoofer end pod / side table,13 3/4 x 13 1/2 x 19,13.75,13.5,18.65,349 x 343 x 474,16.25,86.4,0.35,design,Open slats on two faces; moves on felt glides
+lib_a,Joinery,Wall A library and media composition,89 x 10 deep from 77 up (end uprights 12) x top 121,89.0,10.0,44.38,2261 x 254 x 1127,12.0,134.0,76.62,brief,Upper shelves stop short of the soundbar footprint
+lib_d,Joinery,Wall D floating library,132 + 12 corner x 10-12 x 37 to 121,12.0,132.0,84,305 x 3353 x 2134,0.0,0.0,37,design,Wall-hung from 37in; 23 compartments; columns under the AC stop lower
+planter,Planting,Tall planter between counter and bathroom,10 dia,9.99,14.95,58.65,254 x 380 x 1490,101.44,128.31,-0.05,design,
+sofa,Seating,Armless L-shaped sofa with one-piece Wall D sleeper,D 86 x 36 one piece / C 74 x 30 / seat 17.5 / back 29,73.72,85.72,28.65,1872 x 2177 x 728,16.14,0.14,0.35,design,One seat the full depth along Wall D; the long back cushion lifts off for sleeping
+cushions,Seating,Cognac leather lumbar cushions and wool throw,,58.9,72.9,8.6,1496 x 1852 x 218,23.1,7.1,17.5,design,
+chair,Seating,Ergonomic task chair (Aeron class),27 x 28 x 47 with headrest,27.79,27.79,46.65,706 x 706 x 1185,87.5,28.71,0.35,design,Adjustable in the options panel
+blind,Window,Recessed blackout roller blind,72 wide,71.4,2.1,71.9,1814 x 53 x 1826,18.3,-2.3,31.1,design,
+window,Window,Sliding window (two sashes),"72 x 72, sill 31",73.0,6.6,72.9,1854 x 168 x 1852,17.5,-6.0,30.1,measured,
+desk_support,Workstation,"Desk end panels, wall cleats, hidden steel stiffener and cable tray",27 1/2 high,54.0,84.2,30.06,1372 x 2139 x 764,90.0,0.0,0,design,"No pedestal or middle leg, so the walking pad stores under the Wall B wing"
+kbd_platform,Workstation,Detachable keyboard and mouse platform (doubles as lapboard),32 x 14 x 0.7,32.53,32.53,1.36,826 x 826 x 35,93.8,17.68,25.04,brief,Clipped to the under-desk arm
+arm_c,Workstation,Jointed wall arm - centre,wall plate on Wall B at 50 high,16.09,13.05,20.54,409 x 332 x 522,127.91,3.03,33.46,design,"Two links: pull the screen forward or push it back, swivel, tilt and adjust height"
+arm_l,Workstation,"Jointed wall arm - left, Wall B side",wall plate on Wall B at 50 high,4.76,14.28,20.58,121 x 363 x 523,139.24,28.08,33.42,design,"Two links: pull the screen forward or push it back, swivel, tilt and adjust height"
+arm_r,Workstation,"Jointed wall arm - right, Wall C side",wall plate on Wall C at 50 high,14.27,4.76,20.58,363 x 121 x 523,101.64,0.0,33.42,design,"Two links: pull the screen forward or push it back, swivel, tilt and adjust height"
+desk,Workstation,Sculpted L-shaped workstation,B 86 x 28-30 / C 54 x 23+ / 30 high,54.0,86.0,2.77,1372 x 2184 x 70,90.0,0.0,27.4,brief,Cubic Bezier user edge; scribed around the entrance casing
+kbd_arm,Workstation,"Under-desk articulated platform arm (custom, sit to stand)",two links + quick-release head,18.23,18.23,4.25,463 x 463 x 108,108.09,17.68,23.15,design,Required travel exceeds ordinary keyboard trays; needs fabrication or a proven high-travel arm

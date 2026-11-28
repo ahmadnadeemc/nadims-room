@@ -1,0 +1,6 @@
+﻿mode,name,eye,screen_distance,monitor_lower_edge,monitor_top,platform_height,chair,walking_pad
+sit,Sitting,"3'-11 1/2""","3'-0 5/8""","2'-8 3/4""","4'-1 1/4""","2'-1 7/8""",at desk,stored
+relaxed,Relaxed sitting,"3'-9 1/2""","3'-10 5/8""","2'-7 3/4""","4'-0 1/4""","2'-2 3/8""",at desk,stored
+stand,Standing,"5'-4 5/8""","3'-0""","4'-1 1/2""","5'-6""","3'-6 1/2""",parked on open floor,stored
+walk,Walking,"5'-9 5/8""","2'-11""","4'-3 3/4""","5'-8 1/4""","3'-11 1/2""",parked on open floor,in use
+lap,Lapboard,"3'-10 1/2""","3'-9 1/8""","2'-8 3/4""","4'-1 1/4""","2'-3 3/4""",at desk,stored
