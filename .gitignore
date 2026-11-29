@@ -5,6 +5,9 @@ __pycache__/
 *.blend1
 out/cloud_package.zip
 
+# the web copy built by build_site.py (published on the gh-pages branch)
+site/
+
 # older pictures kept only on this computer
 out/renders_previous/
 out/renders_cloud_test/

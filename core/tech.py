@@ -301,7 +301,7 @@ def workstation_gear(m):
         m.tube((a[0], a[1], h + 0.22), (b[0], b[1], h + 0.22), 0.2, "brass", L)
         m.comp("charger", "Charging station and phone stand", "Accessories", "5 1/2 x 4", "design")
         uvbox(17.0, 22.5, 51.5, 55.5, h, h + 0.45, "alu", bevel=0.2)
-        uvbox(18.4, 21.2, 53.0, 53.35, h + 0.45, h + 6.2, "black", bevel=0.1)
+        uvbox(17.9, 18.7, 51.95, 55.05, h + 0.55, h + 6.8, "black", bevel=0.1)
         m.comp("headphones", "Studio headphones on stand", "Content", "7 x 10", "design")
         x, y = G.uv(9.0, 83.8)
         m.cyl(x, y, 2.0, h, h + 0.5, "metal", L)

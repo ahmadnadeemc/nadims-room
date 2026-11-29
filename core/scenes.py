@@ -87,6 +87,7 @@ def views(P):
     v("19_desk_end", "Close-up: controllers, interface and headphones", wing(46, 66, 49), wing(17, 78, 33), 44, "meeting", clear + ["comp:mic"], ev=0.35)
     v("20_keyboard", "Close-up: keyboard, mouse and desk mat", at(66, -3, 48), at(46, 0, 28), 56, "meeting", clear, ev=0.35)
     v("21_plant", "Close-up: floor plant", (121, 94, 53), (106.2, 137, 30.5), 50, "day", ["layer:subject", "door:ent"], aspect=0.8, ev=0.3)
+    v("22_phone", "Close-up: iPhone on its stand", wing(36, 45, 42), wing(18.6, 53.6, 33.4), 30, "meeting", clear + ["comp:mic"], ev=0.35)
     mode = posture(P)["mode"]
     if mode == "stand":
         v("12_standing", "Standing at the workstation", (56, 28, 69), (116, 42, 46), 80, "meeting", [], ev=0.15)

@@ -2,6 +2,7 @@
 import math
 
 from .. import kit as k
+from . import iphone
 from ..kit import F
 from ..geom import Diag
 
@@ -98,17 +99,15 @@ def charger(m, P):
     lean = math.radians(16)
     face = tuple(-math.cos(lean) * f.B[i] + math.sin(lean) * (0, 0, 1)[i] for i in range(3))
     up = tuple(math.sin(lean) * f.B[i] + math.cos(lean) * (0, 0, 1)[i] for i in range(3))
-    ph = F(f.p(0, 0.35, 0.62), f.A, up, face)
-    k.box(m, ph, -1.42, 1.42, 0.0, 5.75, -0.31, 0.0, "space_dark", L, r=0.45, bevel=0.11)
-    k.box(m, ph, -1.36, 1.36, 0.06, 5.69, -0.005, 0.008, "plastic_gloss", L, r=0.4, bevel=0.002)
-    k.label(m, ph, -1.27, 1.27, 0.17, 5.58, 0.012, "scr_phone", L, lg="screen")
-    bk = ph.back()
-    k.box(m, bk, 0.0, 1.22, 4.25, 5.55, 0.3, 0.42, "space_dark", L, r=0.34, bevel=0.05)
-    for a, b in ((0.34, 5.18), (0.34, 4.62), (0.88, 4.9)):
-        k.disc(m, bk, a, b, 0.24, 0.4, 0.47, "chrome", L)
-        k.disc(m, bk, a, b, 0.17, 0.46, 0.49, "lens", L, bevel=0.012)
-    k.sweep(m, k.bez(f.p(0, 0.7, 0.4), f.p(0, 1.3, 0.8), f.p(0, 1.9, 2.0), f.p(0, 1.4, 3.0), 12), 0.35, "space", L, n=12, flat=0.6)
-    k.disc(m, F(f.p(0, 1.3, 3.15), f.A, up, face), 0, 0, 1.1, -0.2, 0.1, "chin", L, bevel=0.08, n=36)
+    ph = F(f.p(0, 0.35, 0.62), f.A, up, face)               # bottom edge of the phone, centred on the stand
+    magnet = 3.22                                           # MagSafe centre above the bottom edge (81.7 mm, as drawn)
+    back = -0.345                                           # the phone's back rests on the magnetic puck here
+    k.sweep(m, k.bez(f.p(0, 0.7, 0.4), f.p(0, 1.3, 0.8), f.p(0, 2.1, 2.0), ph.p(0, magnet - 0.35, back - 0.27), 12), 0.35, "space", L, n=12, flat=0.6)
+    k.disc(m, F(ph.p(0, magnet, back - 0.1), f.A, up, face), 0, 0, 1.1, -0.2, 0.1, "chin", L, bevel=0.08, n=36)
+    m.comp("phone", "iPhone 17 Pro Max on its magnetic stand", "Equipment", "3 1/16 x 6 7/16 x 3/8", "product",
+           "Built from Apple's dimensional drawing; also viewable alone at /asset.html")
+    half = iphone.DEPTH / 2 * iphone.MM
+    iphone.place(m, ph.p(0, iphone.HL * iphone.MM, back + half), up, face, L)
 
 
 def headphones(m, P):

@@ -14,7 +14,7 @@ from pathlib import Path
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 IN = 0.0254
 ROOT = Path(__file__).resolve().parent.parent
@@ -87,20 +87,22 @@ materials = {}
 emitters = []  # (material, spec, group)
 
 
-def material(name, group):
-    key = (name, group)
+def material(name, group, colour=None):
+    key = (name, group) if colour is None else (name, group, colour)
     if key in materials:
         return materials[key]
     s = D["materials"][name]
-    mat = bpy.data.materials.new(name if not group else f"{name}.{group}")
+    mat = bpy.data.materials.new((name if not group else f"{name}.{group}") + (f".{colour[1:]}" if colour else ""))
     if mat.node_tree is None:
         mat.use_nodes = True
     nt = mat.node_tree
     bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
-    col = [lin(c) for c in hex_rgb(s["color"])]
+    col = [lin(c) for c in hex_rgb(colour or s["color"])]
     bsdf.inputs["Base Color"].default_value = (*col, 1)
     bsdf.inputs["Roughness"].default_value = s["rough"]
     bsdf.inputs["Metallic"].default_value = s["metal"]
+    if "spec" in s or "rspec" in s:                      # "rspec" overrides "spec" for the renderer only
+        bsdf.inputs["Specular IOR Level"].default_value = s.get("rspec", s.get("spec"))
     tex = None
     if s.get("tex"):
         tex = nt.nodes.new("ShaderNodeTexImage")
@@ -110,10 +112,47 @@ def material(name, group):
     if s.get("transmission"):
         bsdf.inputs["Alpha"].default_value = 0.06 if name == "glass" else 0.28
         bsdf.inputs["Roughness"].default_value = 0.02
+    if s.get("grain"):                                   # bead-blasted anodising: cells about a tenth of a millimetre
+        coords = nt.nodes.new("ShaderNodeTexCoord")
+        cells, noise = nt.nodes.new("ShaderNodeTexVoronoi"), nt.nodes.new("ShaderNodeTexNoise")
+        cells.inputs["Scale"].default_value = 9000.0
+        noise.inputs["Scale"].default_value = 5200.0
+        for node in (cells, noise):
+            nt.links.new(coords.outputs["Object"], node.inputs["Vector"])
+        bump = nt.nodes.new("ShaderNodeBump")
+        bump.inputs["Strength"].default_value = s["grain"]
+        bump.inputs["Distance"].default_value = 0.000022
+        nt.links.new(cells.outputs["Distance"], bump.inputs["Height"])
+        nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+
+        def spread(low, high):
+            node = nt.nodes.new("ShaderNodeMapRange")
+            node.inputs["From Min"].default_value, node.inputs["From Max"].default_value = 0.35, 0.65
+            node.inputs["To Min"].default_value, node.inputs["To Max"].default_value = low, high
+            nt.links.new(noise.outputs["Fac"], node.inputs["Value"])
+            return node.outputs["Result"]
+
+        speckle = nt.nodes.new("ShaderNodeVectorMath")
+        speckle.operation = "SCALE"
+        speckle.inputs[0].default_value = col
+        nt.links.new(spread(1 - 0.22 * s["grain"], 1 + 0.22 * s["grain"]), speckle.inputs["Scale"])
+        nt.links.new(speckle.outputs["Vector"], bsdf.inputs["Base Color"])
+        nt.links.new(spread(s["rough"] - 0.14 * s["grain"], s["rough"] + 0.14 * s["grain"]), bsdf.inputs["Roughness"])
+    if s.get("pane"):                                    # clear glass: lets light through, mirrors a little (Fresnel)
+        out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+        fresnel, clear = nt.nodes.new("ShaderNodeFresnel"), nt.nodes.new("ShaderNodeBsdfTransparent")
+        gloss, mix = nt.nodes.new("ShaderNodeBsdfGlossy"), nt.nodes.new("ShaderNodeMixShader")
+        fresnel.inputs["IOR"].default_value = s.get("ior", 1.45)
+        gloss.inputs["Color"].default_value = (*col, 1)
+        gloss.inputs["Roughness"].default_value = s["rough"]
+        nt.links.new(fresnel.outputs[0], mix.inputs["Fac"])
+        nt.links.new(clear.outputs[0], mix.inputs[1])
+        nt.links.new(gloss.outputs[0], mix.inputs[2])
+        nt.links.new(mix.outputs[0], out.inputs["Surface"])
     emit = s.get("emit", 0)
     if s.get("unlit"):
         bsdf.inputs["Base Color"].default_value = (0.004, 0.004, 0.005, 1)
-        bsdf.inputs["Specular IOR Level"].default_value = 0.15
+        bsdf.inputs["Specular IOR Level"].default_value = s.get("spec", 0.15)
         nt.links.new(tex.outputs["Color"], bsdf.inputs["Emission Color"])
     elif tex:
         nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
@@ -221,6 +260,21 @@ for part in D["parts"]:
     ob["component"] = D["components"].get(part["comp"], {}).get("name", part["comp"])
     objects.append((ob, part))
 
+# ------------------------------------------------------------------ copies of an object, placed elsewhere
+originals = [(ob, part) for ob, part in objects if part["layer"] == "iphone"]
+for inst in D.get("instances", []):
+    r, t = inst["r"], inst["t"]
+    place = Matrix([[*r[i], t[i] * IN] for i in range(3)] + [[0, 0, 0, 1]])
+    colours = D["finishes"][inst["finish"]] if inst.get("finish") else {}
+    for ob, part in originals:
+        copy = ob.copy()                                  # shares the mesh and keeps the modifiers
+        scene.collection.objects.link(copy)
+        copy.matrix_world = place
+        if part["mat"] in colours:
+            copy.material_slots[0].link = "OBJECT"
+            copy.material_slots[0].material = material(part["mat"], part.get("lg"), colours[part["mat"]])
+        objects.append((copy, dict(part, layer=inst["layer"])))
+
 # ------------------------------------------------------------------ lights
 lights = []
 for L in D["lights"]:
@@ -244,6 +298,8 @@ for L in D["lights"]:
     else:
         data.shadow_soft_size = L["w"] * IN / 2
     ob.visible_camera = False
+    if L.get("noshadow") and hasattr(data, "use_shadow"):
+        data.use_shadow = False
     lights.append((ob, data, L))
 
 world = bpy.data.worlds.new("world")
@@ -252,11 +308,52 @@ if world.node_tree is None:
     world.use_nodes = True
 
 
-def set_world(cutaway, sky):
+SOFTBOXES = (  # azimuth from the camera, elevation, half width, half height (degrees), brightness
+    (-52, 34, 26, 20, 2.3), (62, 8, 14, 34, 0.9), (-122, 14, 5, 42, 2.4), (128, 14, 5, 42, 2.7), (0, 78, 180, 11, 0.8),
+    (14, -4, 46, 2.5, 0.55), (158, 66, 26, 10, 0.7), (0, -62, 40, 16, 0.35))
+studio_image = None
+
+
+def studio_environment():
+    global studio_image
+    if studio_image is None:
+        w, h = 1024, 512
+        az = (0.5 - (np.arange(w) + 0.5) / w) * 360.0
+        el = ((np.arange(h) + 0.5) / h - 0.5) * 180.0
+        az, el = np.meshgrid(az, el)
+        light = 0.028 + 0.075 * np.clip(np.sin(np.radians(el)), 0, 1)
+        for a, e, hw, hh, power in SOFTBOXES:
+            da = np.abs((az - a + 180.0) % 360.0 - 180.0)
+            soft = lambda x: np.clip(x / 7.0 + 0.5, 0, 1) ** 2 * (3 - 2 * np.clip(x / 7.0 + 0.5, 0, 1))
+            light += power * soft(hw - da) * soft(hh - np.abs(el - e))
+        rgba = np.ones((h, w, 4), dtype=np.float32)
+        rgba[..., :3] = light[..., None]
+        studio_image = bpy.data.images.new("studio_reflections", w, h, alpha=True, float_buffer=True)
+        studio_image.pixels.foreach_set(rgba.ravel())
+        studio_image.pack()
+    return studio_image
+
+
+def set_world(cutaway, sky, env=None, turn=0.0):
     nt = world.node_tree
     nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputWorld")
-    if cutaway:
+    if env:
+        coords, mapping = nt.nodes.new("ShaderNodeTexCoord"), nt.nodes.new("ShaderNodeMapping")
+        picture, room = nt.nodes.new("ShaderNodeTexEnvironment"), nt.nodes.new("ShaderNodeBackground")
+        plain, mix, path = nt.nodes.new("ShaderNodeBackground"), nt.nodes.new("ShaderNodeMixShader"), nt.nodes.new("ShaderNodeLightPath")
+        mapping.inputs["Rotation"].default_value = (0, 0, -turn)
+        picture.image = studio_environment()
+        room.inputs["Strength"].default_value = env["strength"]
+        plain.inputs["Color"].default_value = (*[lin(c) for c in hex_rgb(env["backdrop"])], 1)
+        nt.links.new(coords.outputs["Generated"], mapping.inputs["Vector"])
+        nt.links.new(mapping.outputs["Vector"], picture.inputs["Vector"])
+        nt.links.new(picture.outputs["Color"], room.inputs["Color"])
+        nt.links.new(path.outputs["Is Camera Ray"], mix.inputs["Fac"])
+        nt.links.new(room.outputs[0], mix.inputs[1])
+        nt.links.new(plain.outputs[0], mix.inputs[2])
+        nt.links.new(mix.outputs[0], out.inputs["Surface"])
+    elif cutaway:
         mix = nt.nodes.new("ShaderNodeMixShader")
         path = nt.nodes.new("ShaderNodeLightPath")
         amb, back = nt.nodes.new("ShaderNodeBackground"), nt.nodes.new("ShaderNodeBackground")
@@ -313,6 +410,10 @@ def apply_preset(pid):
             ob.scale.z = max(drop, 0.001)
             ob.location.z = top * (1 - max(drop, 0.001))
     scene.view_settings.exposure = pr["exposure"]
+    try:                                            # product scenes ask for true-colour tone mapping
+        scene.view_settings.view_transform = pr.get("view", "AgX")
+    except TypeError:
+        scene.view_settings.view_transform = "AgX"
     return pr
 
 
@@ -455,7 +556,7 @@ for v in wanted:
     scene.view_settings.exposure = pr["exposure"] + v.get("ev", 0)
     apply_visibility(v["hide"])
     cut = bool(v.get("ortho"))
-    set_world(cut, pr["sky"])
+    set_world(cut, pr["sky"], pr.get("env"), math.atan2(v["pos"][1] - v["target"][1], v["pos"][0] - v["target"][0]))
     cam.location = Vector(v["pos"]) * IN
     cam.rotation_euler = (Vector(v["target"]) - Vector(v["pos"])).to_track_quat("-Z", "Y").to_euler()
     cam_data.sensor_fit = "HORIZONTAL"
@@ -468,7 +569,7 @@ for v in wanted:
         cam_data.angle = math.radians(v["hfov"])
     cam_data.dof.use_dof = bool(v["aperture"])
     if v["aperture"]:
-        focus = D["camera"]["face"] if v["id"].startswith("04") else [127, 17, 42]
+        focus = v.get("focus") or (D["camera"]["face"] if v["id"].startswith("04") else [127, 17, 42])
         cam_data.dof.focus_distance = (Vector(focus) - Vector(v["pos"])).length * IN
         cam_data.dof.aperture_fstop = v["aperture"]
     scene.render.resolution_x = args.width

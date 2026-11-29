@@ -3,6 +3,13 @@
 A parametric model of a 12 ft x 12 ft x 11 ft room in Lahore. One Python model produces the interactive
 viewer, the drawings, the schedules, the clearance report, the Blender renders and the 3D files.
 
+## Web copy
+
+<https://ahmadnadeemc.github.io/nadims-room/> opens the viewer in any browser, while the repository is public.
+It is built with `python build_site.py` (output in `site/`) and published from the `gh-pages` branch. It has every
+posture and screen position, but the other dimensions are fixed, and the drawings and schedules show the default
+design. Rebuild and publish again after a design change.
+
 ## Run the viewer
 
 ```
@@ -29,10 +36,18 @@ changing any Python file.
 
 Open <http://127.0.0.1:8820/asset.html> to turn one object by itself. The first is the iPhone 17 Pro Max,
 built in `core/assets/iphone.py` from the figures on Apple's published dimensional drawing (the drawing
-itself is not stored here, the Apple logo is left out, and finish colours are approximate). Rebuild it with
+itself is not stored here, the Apple logo is traced from it for private use only, and finish colours are approximate). The camera
+shelf, back window and lens rings follow outlines read from the drawing; the lock screen is original artwork in
+the iOS layout; surface treatment was matched by eye to product photographs, which are not stored here. Rebuild it with
 `python -m core.asset_scene`; render it on a GPU machine with `ASSET=iphone_cosmic_orange bash
-cloud/run_on_gpu.sh` after `python build.py --package`. The phone in the room model is still the earlier
-simple one.
+cloud/run_on_gpu.sh` after `python build.py --package`. The same model stands on the
+magnetic stand on the desk in the room (view 22); change it in one place and both follow.
+
+Before rendering an object, review it from every side: in the asset page console,
+`(await import("./shots.js")).shoot(save)` takes the 32 angles in `web/shots.js`. Pictures in
+`out/renders_assets/iphone` (13 views, the main ones 3840 pixels on the long side, plus Deep Blue and Silver
+pairs) were rendered on a Runpod A40 on 2026-11-28. `core/asset_scene.py` places copies of the one phone model
+through `instances`; each view picks a set (grey sweep, black, bottom or wooden table).
 
 ## Rebuild the files (no GPU needed)
 

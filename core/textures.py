@@ -4,7 +4,7 @@ import random
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 OUT = Path(__file__).resolve().parent.parent / "web" / "tex"
 FONTS = Path(r"C:\Windows\Fonts")
@@ -657,36 +657,231 @@ def make_scr_pad():
 
 
 def make_scr_iphone():
-    """Original lock-screen artwork at the display's proportions."""
-    w, h = 660, 1434
-    yy, xx = np.mgrid[0:h, 0:w].astype(float)
-    base = ramp(yy / h, [(0, (7, 9, 22)), (0.45, (20, 20, 52)), (0.75, (58, 30, 66)), (1, (18, 10, 24))])
-    for cx, cy, rx, ry, col in ((130, 960, 420, 250, (240, 112, 44)), (560, 780, 330, 280, (96, 76, 220)), (400, 1180, 420, 190, (226, 60, 110)), (80, 560, 260, 220, (30, 110, 170))):
-        g = np.exp(-(((xx - cx) / rx) ** 2 + ((yy - cy + 46 * np.sin(xx / 90.0)) / ry) ** 2) * 2.1)
-        base = base + g[..., None] * (np.array(col, dtype=float) - base) * 0.78
-    im = img(base)
+    """Original lock screen at the display's native resolution, laid out in points (440 x 956, three pixels each)."""
+    K, S = 3, 2                                          # pixels per point; extra smoothing for shapes
+    w, h = 440 * K, 956 * K
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    yy /= K
+    xx /= K
+    base = ramp(yy / 956, [(0, (96, 44, 40)), (0.20, (70, 28, 34)), (0.46, (40, 15, 24)), (1, (12, 5, 8))]).astype(np.float32)
+    dusk = np.exp(-(((xx - 330) / 260) ** 2 + ((yy - 40) / 230) ** 2))[..., None]
+    base = base + dusk * (np.array((190, 96, 56), np.float32) - base) * 0.55
+    # silk folds: each one fills downward from a wavy crest that catches the light
+    folds = ((420, 44, 1.15, 0.4, (104, 32, 24)), (505, 62, 0.95, 2.3, (162, 54, 24)), (590, 52, 1.30, 4.1, (222, 94, 30)),
+             (675, 68, 0.85, 1.2, (244, 138, 52)), (772, 46, 1.20, 3.4, (156, 50, 30)), (858, 40, 1.00, 5.2, (70, 22, 20)))
+    for y0, amp, freq, phase, col in folds:
+        crest = y0 + amp * np.sin(xx / 440 * math.pi * 2 * freq + phase) + amp * 0.3 * np.sin(xx / 440 * math.pi * 4.3 * freq - phase)
+        t = yy - crest
+        shade = np.clip(1.0 - t / 220.0, 0.16, 1.0)[..., None] * np.array(col, np.float32)
+        cover = np.clip(t / 1.4 + 0.5, 0, 1)[..., None]
+        base = base * (1 - cover) + shade * cover
+        glint = np.exp(-((t - 3.2) / 4.4) ** 2) * (0.35 + 0.65 * np.sin(xx / 440 * math.pi + phase * 0.7) ** 2)
+        base = base + (glint * 0.75)[..., None] * (np.array((255, 198, 142), np.float32) - base)
+    del yy, xx
+    im = img(base).convert("RGB")
+    soft = im.filter(ImageFilter.GaussianBlur(11 * K))
+
+    P = K * S
+
+    def mask(paint):
+        m = Image.new("L", (w * S, h * S), 0)
+        paint(ImageDraw.Draw(m))
+        return m.resize((w, h), Image.LANCZOS)
+
+    def box(d, x0, y0, x1, y1, r, fill=255, **kw):
+        d.rounded_rectangle([x0 * P, y0 * P, x1 * P, y1 * P], r * P, fill=fill, **kw)
+
+    def dot(d, x, y, r, fill=255):
+        d.ellipse([(x - r) * P, (y - r) * P, (x + r) * P, (y + r) * P], fill=fill)
+
+    def poly(d, pts, fill=255):
+        d.polygon([(x * P, y * P) for x, y in pts], fill=fill)
+
+    def paint(colour, m, alpha=1.0):
+        im.paste(Image.new("RGB", (w, h), colour), (0, 0), m.point(lambda v: int(v * alpha)))
+
+    def glass(shape, tint, amount, rim=0.5):
+        """Frosted panel: blurred wallpaper, tinted, with a thin bright edge."""
+        m = mask(shape)
+        body = Image.blend(soft, Image.new("RGB", (w, h), tint), amount)
+        im.paste(body, (0, 0), m)
+        edge = ImageChops.subtract(m, m.filter(ImageFilter.MinFilter(5)))
+        paint((255, 255, 255), edge, rim)
+
+    # the ambient light sensor shows faintly through the glass, left of the island
+    paint((0, 0, 0), mask(lambda d: box(d, 118.4, 45.3, 151.8, 53.6, 4.1)), 0.07)
+    # ---------------------------------------------------------------- status bar, level with the island
+    def status(d):
+        for i, tall in enumerate((4.6, 7.0, 9.6, 12.2)):
+            box(d, 319 + i * 5.1, 38.6 - tall, 322.4 + i * 5.1, 38.6, 1.0)
+        cx, cy = 352.5, 38.8
+        for r, thick in ((13.2, 3.0), (8.5, 2.9), (3.9, 3.9)):
+            d.pieslice([(cx - r) * P, (cy - r) * P, (cx + r) * P, (cy + r) * P], 224, 316, fill=255)
+            if r - thick > 0.2:
+                dot(d, cx, cy, r - thick, 0)
+        box(d, 372.5, 28.4, 393.5, 36.6, 2.3)              # battery charge
+    paint((255, 255, 255), mask(status))
+    paint((255, 255, 255), mask(lambda d: d.rounded_rectangle([370 * P, 26 * P, 396 * P, 39 * P], 4.2 * P, outline=255, width=int(1.1 * P))), 0.45)
+    paint((255, 255, 255), mask(lambda d: box(d, 397.2, 30.2, 399.0, 34.8, 0.9)), 0.5)
+    # ---------------------------------------------------------------- date
     d = ImageDraw.Draw(im, "RGBA")
-    d.text((330, 168), "Saturday 28 November", font=font(34, "segoeui.ttf"), fill=(235, 236, 244, 230), anchor="mm")
-    d.text((330, 300), "9:41", font=font(188, "segoeuib.ttf"), fill=(250, 250, 255, 238), anchor="mm")
-    d.text((56, 66), "9:41", font=font(30, "segoeuib.ttf"), fill=(255, 255, 255, 235), anchor="lm")
-    for i in range(4):
-        d.rounded_rectangle([516 + i * 13, 74 - i * 5, 524 + i * 13, 78], 2, fill=(255, 255, 255, 235))
-    d.rounded_rectangle([578, 54, 628, 78], 7, outline=(255, 255, 255, 200), width=3)
-    d.rounded_rectangle([583, 59, 614, 73], 4, fill=(255, 255, 255, 235))
-    d.rounded_rectangle([44, 1060, 616, 1190], 34, fill=(255, 255, 255, 44))
-    d.text((80, 1096), "Studio", font=font(32, "segoeuib.ttf"), fill=(255, 255, 255, 235), anchor="lm")
-    d.text((80, 1146), "Recording starts at 10:30", font=font(30), fill=(235, 235, 245, 220), anchor="lm")
-    for x in (100, 560):
-        d.ellipse([x - 46, 1270, x + 46, 1362], fill=(0, 0, 0, 110))
-    d.rectangle([92, 1296, 108, 1336], fill=(255, 255, 255, 230))
-    d.rounded_rectangle([536, 1298, 584, 1334], 8, outline=(255, 255, 255, 230), width=4)
-    d.ellipse([550, 1306, 570, 1326], outline=(255, 255, 255, 230), width=4)
-    d.rounded_rectangle([205, 1402, 455, 1413], 5, fill=(255, 255, 255, 235))
+    d.text((220 * K, 103 * K), "Sat 28 Nov", font=font(23 * K, "seguisb.ttf"), fill=(255, 245, 240, 235), anchor="mm")
+
+    # ---------------------------------------------------------------- tall glass clock
+    top, tall, sw = 126.0, 150.0, 15.5
+
+    def stroke(d, pts):
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):         # a round pen stamped closely, so curves stay clean
+            steps = max(1, int(math.hypot(x1 - x0, y1 - y0) / 0.35))
+            for i in range(steps + 1):
+                dot(d, x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps, sw / 2)
+
+    def arc(cx, cy, rx, ry, a0, a1, n=40):
+        return [(cx + rx * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cy + ry * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+
+    def clock(d):
+        h2 = sw / 2
+        # 9
+        x, wd = 108.0, 62.0
+        r = wd / 2 - h2
+        mid = x + wd / 2
+        bowl = arc(mid, top + h2 + r, r, r, 180, 360) + arc(mid, top + tall * 0.57 - r, r, r, 0, 180)
+        stroke(d, bowl + [bowl[0]])
+        stroke(d, [(x + wd - h2, top + h2 + r), (x + wd - h2, top + tall - h2 - r)] + arc(mid, top + tall - h2 - r, r, r, 0, 152))
+        # colon
+        for fy in (0.31, 0.69):
+            dot(d, 194, top + tall * fy, sw * 0.58)
+        # 4
+        x, wd = 217.0, 68.0
+        stem = x + wd * 0.74
+        stroke(d, [(stem, top + h2), (stem, top + tall - h2)])
+        stroke(d, [(stem - 2, top + h2 + 1), (x + h2, top + tall * 0.69), (x + wd - h2 + 2, top + tall * 0.69)])
+        # 1
+        x = 296.0
+        stroke(d, [(x + h2, top + tall * 0.17), (x + 27, top + h2 + 1), (x + 27, top + tall - h2)])
+
+    digits = mask(clock)
+    shadow = digits.filter(ImageFilter.GaussianBlur(5 * K))
+    paint((10, 2, 4), shadow, 0.22)
+    body = Image.blend(soft, Image.new("RGB", (w, h), (255, 236, 226)), 0.72)
+    im.paste(body, (0, 0), digits.point(lambda v: int(v * 0.94)))
+    paint((255, 255, 255), ImageChops.subtract(digits, digits.filter(ImageFilter.MinFilter(7))), 0.75)
+    # ---------------------------------------------------------------- notification
+    glass(lambda d: box(d, 14, 746, 426, 826, 27), (255, 226, 214), 0.26, rim=0.30)
+    paint((236, 112, 36), mask(lambda d: box(d, 28, 766, 68, 806, 10)))
+    paint((255, 255, 255), mask(lambda d: (dot(d, 48, 786, 11.5), dot(d, 48, 786, 8.8, 0), dot(d, 48, 786, 5.4))))
+    d = ImageDraw.Draw(im, "RGBA")
+    d.text((80 * K, 776 * K), "Studio", font=font(int(15.5 * K), "seguisb.ttf"), fill=(255, 255, 255, 245), anchor="lm")
+    d.text((80 * K, 798 * K), "Recording starts at 10:30", font=font(15 * K), fill=(255, 245, 240, 235), anchor="lm")
+    d.text((410 * K, 776 * K), "now", font=font(13 * K), fill=(255, 235, 228, 170), anchor="rm")
+    # ---------------------------------------------------------------- flashlight and camera buttons
+    for cx in (75.0, 365.0):
+        glass(lambda d: dot(d, cx, 878, 28.5), (6, 3, 4), 0.50, rim=0.42)
+
+    def torch(d, cx=75.0, cy=878.0):
+        box(d, cx - 7.6, cy - 16.0, cx + 7.6, cy - 12.6, 1.4)
+        poly(d, [(cx - 7.6, cy - 11.2), (cx + 7.6, cy - 11.2), (cx + 7.6, cy - 9.2), (cx + 4.6, cy - 4.2), (cx - 4.6, cy - 4.2), (cx - 7.6, cy - 9.2)])
+        box(d, cx - 4.6, cy - 5.0, cx + 4.6, cy + 16.2, 2.2)
+        box(d, cx - 1.7, cy - 0.8, cx + 1.7, cy + 6.2, 1.7, fill=0)
+        dot(d, cx, cy + 3.9, 1.7)
+
+    def camera(d, cx=365.0, cy=878.0):
+        poly(d, [(cx - 8.2, cy - 6.5), (cx - 5.4, cy - 11.2), (cx - 4.2, cy - 11.8), (cx + 4.2, cy - 11.8), (cx + 5.4, cy - 11.2), (cx + 8.2, cy - 6.5)])
+        box(d, cx - 15.0, cy - 8.0, cx + 15.0, cy + 12.4, 4.6)
+        dot(d, cx, cy + 2.0, 7.0, 0)
+        dot(d, cx, cy + 2.0, 4.4)
+        dot(d, cx + 10.4, cy - 3.2, 1.6, 0)
+
+    paint((255, 255, 255), mask(lambda d: (torch(d), camera(d))))
+    # ---------------------------------------------------------------- home indicator
+    paint((255, 255, 255), mask(lambda d: box(d, 143, 942.5, 297, 948, 2.75)), 0.96)
     return im
 
 
+# ---------------------------------------------------------------- phone optics (drawn in millimetres across each disc)
+def _disc_canvas(radius, size=768):
+    ys, xs = np.mgrid[0:size, 0:size].astype(np.float32)
+    x = (xs + 0.5) / size * 2 * radius - radius
+    y = radius - (ys + 0.5) / size * 2 * radius                    # up is positive
+    return x, y, np.hypot(x, y)
+
+
+def _paint(base, cover, colour, alpha=1.0):
+    return base + (cover * alpha)[..., None] * (np.array(colour, np.float32) - base)
+
+
+def _band(r, r0, r1, soft=0.05):
+    return np.clip((r - r0) / soft + 0.5, 0, 1) * np.clip((r1 - r) / soft + 0.5, 0, 1)
+
+
+def _arc(x, y, r, radius, width, a0, a1):
+    """A soft crescent between two angles (degrees), fading toward its ends."""
+    ang = np.degrees(np.arctan2(y, x)) % 360
+    t = (ang - a0) / (a1 - a0)
+    ends = np.where((t > 0) & (t < 1), np.sin(np.clip(t, 0, 1) * math.pi), 0.0)
+    return np.exp(-((r - radius) / width) ** 2) * ends
+
+
+def _spot(x, y, cx, cy, rad):
+    return np.exp(-(((x - cx) ** 2 + (y - cy) ** 2) / rad ** 2) ** 1.5)
+
+
+def _core(radius, tint, rim, rings):
+    """The front element of one lens seen from above: deep centre, anti-reflection colour, fine edge rings."""
+    x, y, r = _disc_canvas(radius, 512)
+    t = np.clip(r / radius, 0, 1)
+    stops = [0, 0.22, 0.52, 0.78, 0.90, 1]
+    base = np.stack([np.interp(t, stops, (3, 6, tint[i], rim[i], 7, 16)).astype(np.float32) for i in range(3)], -1)
+    for at, width, col in rings:
+        base = _paint(base, np.exp(-(((r / radius) - at) / width) ** 2), col, 0.85)
+    base = _paint(base, _arc(x, y, r, radius * 0.60, radius * 0.11, 100, 190), (88, 112, 205), 0.55)
+    base = _paint(base, _arc(x, y, r, radius * 0.46, radius * 0.08, 285, 345), (112, 54, 138), 0.45)
+    base = _paint(base, _spot(x, y, 0.0, 0.0, radius * 0.17), (0, 0, 2), 0.9)
+    return img(base)
+
+
+def make_ip_core_a():
+    return _core(3.15, (26, 30, 78), (18, 20, 34), ((0.36, 0.012, (46, 52, 80)), (0.80, 0.018, (62, 66, 80)), (0.93, 0.012, (36, 38, 50))))
+
+
+def make_ip_core_b():
+    return _core(3.65, (16, 34, 66), (22, 24, 32), ((0.30, 0.012, (40, 48, 70)), (0.56, 0.010, (48, 52, 70)), (0.74, 0.014, (66, 70, 84)),
+                                                   (0.86, 0.008, (46, 48, 60))))
+
+
+def make_ip_core_c():
+    return _core(2.60, (46, 24, 82), (20, 14, 30), ((0.42, 0.014, (62, 46, 88)), (0.78, 0.020, (70, 64, 84))))
+
+
+def make_ip_flash():
+    x, y, r = _disc_canvas(3.0, 512)
+    t = np.clip(r / 3.0, 0, 1)
+    base = np.stack([np.interp(t, [0, 0.45, 0.8, 1], c) for c in ((208, 190, 202, 160), (206, 190, 203, 162), (192, 186, 200, 160))], -1).astype(np.float32)
+    for rad, wid, col in ((2.45, 0.07, (150, 150, 146)), (1.85, 0.05, (224, 224, 220)), (1.30, 0.07, (158, 154, 142))):
+        base = _paint(base, np.exp(-((r - rad) / wid) ** 2), col, 0.85)
+    base = _paint(base, np.clip((0.95 - r) / 0.08 + 0.5, 0, 1), (206, 206, 198))
+    base = _paint(base, _spot(x, y, -0.2, 0.2, 0.5), (236, 237, 232), 0.7)
+    base = _paint(base, _arc(x, y, r, 2.1, 0.35, 100, 175), (246, 247, 246), 0.8)
+    return img(base)
+
+
+def make_ip_selfie():
+    x, y, r = _disc_canvas(1.75, 512)
+    base = np.zeros(r.shape + (3,), np.float32) + np.array((3, 3, 5), np.float32)
+    for r0, r1, col in ((1.50, 1.66, (36, 39, 49)), (1.08, 1.17, (28, 30, 42))):
+        base = _paint(base, _band(r, r0, r1, 0.03), col)
+    t = np.clip(r / 0.86, 0, 1)
+    coat = np.stack([np.interp(t, [0, 0.35, 0.7, 1], c) for c in ((4, 12, 40, 8), (4, 16, 44, 8), (14, 56, 124, 18))], -1).astype(np.float32)
+    cover = np.clip((0.86 - r) / 0.03 + 0.5, 0, 1)
+    base = base * (1 - cover[..., None]) + coat * cover[..., None]
+    base = _paint(base, _arc(x, y, r, 0.56, 0.10, 95, 190), (120, 150, 240), 0.9)
+    base = _paint(base, _spot(x, y, -0.28, 0.30, 0.10), (225, 235, 255))
+    base = _paint(base, _arc(x, y, r, 0.45, 0.08, 285, 355), (130, 70, 160), 0.8)
+    return img(base)
+
+
 MAKERS = {
-    "scr_iphone": make_scr_iphone,
+    "scr_iphone": make_scr_iphone, "ip_core_a": make_ip_core_a, "ip_core_b": make_ip_core_b, "ip_core_c": make_ip_core_c, "ip_flash": make_ip_flash, "ip_selfie": make_ip_selfie,
     **{n[5:]: f for n, f in list(globals().items()) if n.startswith("make_") and (n[5:].startswith(("mark_", "leaf_")) or n[5:] in
        ("brushed", "vent", "pcb", "belt", "pages", "bark", "soil", "keys", "keys_mac", "rgb_strip", "scr_phone", "scr_pad"))},
     "walnut": make_walnut, "oak": make_oak, "floor": make_floor, "fabric": make_fabric, "leather": make_leather, "plaster": make_plaster,

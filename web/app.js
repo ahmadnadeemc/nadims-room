@@ -207,9 +207,17 @@ function buildGroupSliders() {
 
 // ------------------------------------------------------------------ model loading
 const query = () => `o=${encodeURIComponent(JSON.stringify(state.overrides))}`;
+// set by build_site.py in the web copy, which has no server: only the prebuilt postures and screen positions exist
+const SITE = window.STUDIO_SITE || null;
+const variant = () => `${state.overrides.posture ?? SITE.posture}_${state.overrides.mon_pull ?? SITE.pull}`;
 let loadSeq = 0, pending = null;
 
 async function fetchModel() {
+  if (SITE) {
+    const r = await fetch(`api/model/${variant()}.json`);
+    if (!r.ok) throw new Error(`model file missing (${r.status})`);
+    return r.json();
+  }
   try {
     const r = await fetch(`/api/model?${query()}`);
     if (!r.ok || !r.headers.get('content-type')?.includes('json')) throw new Error('no api');
@@ -329,7 +337,12 @@ function buildPanels() {
   }
   $('#wallcolor').value = state.wallColor || D.materials.wall.color;
   const sched = $('#schedules'); sched.replaceChildren();
-  for (const [file, name] of state.static ? [] : SCHEDULES) sched.append(el('a', { href: `/api/schedules/${file}?${query()}`, download: file }, el('span', { textContent: name }), el('small', { textContent: file.split('.').pop().toUpperCase() })));
+  for (const [file, name] of state.static ? [] : SCHEDULES) sched.append(el('a', { href: SITE ? `api/schedules/${file}` : `/api/schedules/${file}?${query()}`, download: file }, el('span', { textContent: name }), el('small', { textContent: file.split('.').pop().toUpperCase() })));
+  if (SITE) {
+    $$('#camsliders input, #sliders input, #options input, #options select').forEach(i => { i.disabled = true; });
+    $('#camsliders').prepend(el('p', { className: 'note', textContent: 'These camera settings are fixed in the web copy.' }));
+    $('#designnote').textContent = 'This web copy shows the saved design. Change posture and screen position in the Views tab; other dimensions need the local version. Drawings and schedules show the default design.';
+  }
   if (!panelsBuilt) setPreset(state.preset);
   panelsBuilt = true;
 }
@@ -337,16 +350,17 @@ function buildPanels() {
 async function loadRenders() {
   const box = $('#renders');
   try {
-    const files = await (await fetch('/api/renders')).json();
+    const files = SITE ? SITE.renders : await (await fetch('/api/renders')).json();
     if (!files.length) throw new Error('none');
-    box.replaceChildren(...files.map(f => el('a', { href: `/out/renders/${f}`, target: '_blank' }, el('img', { src: `/out/renders/${f}`, loading: 'lazy', alt: f }), el('span', { textContent: f.replace(/\.png$/, '').replace(/^\d+_/, '').replace(/_/g, ' ') }))));
+    const base = SITE ? 'renders/' : '/out/renders/';
+    box.replaceChildren(...files.map(f => el('a', { href: base + f, target: '_blank' }, el('img', { src: base + f, loading: 'lazy', alt: f }), el('span', { textContent: f.replace(/\.(png|jpg)$/, '').replace(/^\d+_/, '').replace(/_/g, ' ') }))));
   } catch { box.replaceChildren(el('p', { className: 'note', textContent: 'No renders yet. Run: python build.py --render' })); }
 }
 
 async function loadReport() {
   const box = $('#report'), cam = $('#camreport');
   let r;
-  try { const res = await fetch(`/api/analysis?${query()}`); if (!res.ok) throw new Error(); r = await res.json(); }
+  try { const res = await fetch(SITE ? `api/analysis/${variant()}.json` : `/api/analysis?${query()}`); if (!res.ok) throw new Error(); r = await res.json(); }
   catch { box.replaceChildren(el('p', { className: 'note', textContent: 'Start serve.py for the live report, or open out/schedules/clearance_report.md.' })); return; }
   const row = c => el('div', { className: `check-row ${c.status}` }, el('b', { textContent: `${c.item}: ${c.value}` }), el('span', { textContent: `Target: ${c.target}${c.note ? ` — ${c.note}` : ''}` }));
   const table = (head, rows) => el('table', {}, el('tr', {}, ...head.map(h => el('th', { textContent: h }))), ...rows.map(cells => el('tr', {}, ...cells.map(c => el('td', { textContent: c })))));
@@ -375,7 +389,7 @@ function applyOverlays() {
 
 // ------------------------------------------------------------------ drawings
 let sheet = 0;
-const sheetURL = id => `/api/drawing/${id}.svg?${query()}`;
+const sheetURL = id => (SITE ? `api/drawing/${id}.svg` : `/api/drawing/${id}.svg?${query()}`);
 function openSheet(i) {
   if (state.static) { $('#status').textContent = 'Start serve.py to view drawings here, or open the files in out/drawings.'; setTimeout(() => { $('#status').textContent = ''; }, 5000); return; }
   sheet = (i + SHEETS.length) % SHEETS.length;

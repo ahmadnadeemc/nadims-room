@@ -9,8 +9,8 @@ const $ = s => document.querySelector(s);
 const host = $('#view');
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.85;
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 1.0;
 host.append(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -32,10 +32,15 @@ function material(name) {
   const s = data.materials[name];
   let map = null;
   if (s.tex) { map = loader.load(`tex/${s.tex}.png`, draw); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; }
-  const m = s.unlit
+  const m = s.pane
+    ? new THREE.MeshPhysicalMaterial({ color: s.color, roughness: 0.02, transparent: true, opacity: 0.07, depthWrite: false, side: THREE.DoubleSide })
+    : s.unlit
     ? new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide, toneMapped: false })
     : new THREE.MeshPhysicalMaterial({ color: s.color, map, roughness: s.rough, metalness: s.metal, side: THREE.DoubleSide,
-      clearcoat: s.rough < 0.1 ? 1 : 0, envMapIntensity: 0.9 });
+      clearcoat: s.rough < 0.1 && s.env === undefined ? 1 : 0, envMapIntensity: s.env ?? 0.9,
+      specularIntensity: s.spec === undefined ? 1 : s.spec });
+  if (s.pane) m.envMapIntensity = 0.5;
+  if (s.env !== undefined) m.envMap = scene.environment;   // strength only applies to a material's own map
   materials.set(name, m);
   return m;
 }
@@ -49,13 +54,26 @@ for (const p of data.parts) {
 }
 for (const { p, geos } of bins.values()) {
   const mesh = new THREE.Mesh(geos.length > 1 ? mergeGeometries(geos, false) : geos[0], material(p.mat));
+  mesh.userData.mat = p.mat;
   (groups[p.layer] ||= []).push(mesh);
   scene.add(mesh);
+}
+// copies of the phone in other places, some in another finish
+for (const inst of data.instances || []) {
+  const place = new THREE.Matrix4().set(...inst.r.flatMap((row, i) => [...row, inst.t[i]]), 0, 0, 0, 1);
+  for (const source of groups.iphone) {
+    let look = source.material;
+    const colour = inst.finish && data.finishes[inst.finish][source.userData.mat];
+    if (colour) { look = look.clone(); look.color.set(colour); }
+    const mesh = new THREE.Mesh(source.geometry.clone().applyMatrix4(place), look);
+    (groups[inst.layer] ||= []).push(mesh);
+    scene.add(mesh);
+  }
 }
 
 function show(view, button) {
   for (const [layer, meshes] of Object.entries(groups)) {
-    const hidden = view.hide.includes(`layer:${layer}`) || layer === 'table';
+    const hidden = view.hide.includes(`layer:${layer}`) || layer.startsWith('bg_');
     meshes.forEach(m => { m.visible = !hidden; });
   }
   camera.position.set(...view.pos);
@@ -108,3 +126,18 @@ const first = document.querySelectorAll('#views button')[2];
 current = [data.views[2], first];
 resize();
 window.assetViews = n => document.querySelectorAll('#views button')[n].click();
+// one picture from any camera, as a PNG data address (for contact sheets); call resize afterwards to restore the page
+window.assetShot = ({ pos, target, hfov = 20, w = 900, h = 900, twin = false }) => {
+  for (const [layer, meshes] of Object.entries(groups)) meshes.forEach(m => { m.visible = layer === 'iphone' || (twin && layer === 'twin'); });
+  const far = Math.hypot(pos[0] - target[0], pos[1] - target[1], pos[2] - target[2]);   // tight depth range keeps long lenses clean
+  const cam = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(hfov) / 2) * h / w)), w / h,
+    Math.max(0.2, far - 12), far + 40);
+  cam.up.set(0, 0, 1);
+  cam.position.set(...pos);
+  cam.lookAt(...target);
+  renderer.setPixelRatio(1);
+  renderer.setSize(w, h, false);
+  renderer.render(scene, cam);
+  return renderer.domElement.toDataURL('image/png');
+};
+window.assetRestore = () => { renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); resize(); };

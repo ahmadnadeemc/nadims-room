@@ -125,7 +125,8 @@ export class Room {
     if (name === 'brand' && this.data.params.brand !== 'FOUNDER STUDIO') url = `/api/brand.png?text=${encodeURIComponent(this.data.params.brand)}`;
     const map = url ? texture(url, !s.screen, this.onTexture) : null;
     let m;
-    if (s.unlit) m = new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide });
+    if (s.pane) m = new THREE.MeshStandardMaterial({ color: s.color, roughness: 0.03, metalness: 0, transparent: true, opacity: 0.07, depthWrite: false });
+    else if (s.unlit) m = new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide });
     else if (s.emit) m = new THREE.MeshStandardMaterial({ color: 0x1a1612, emissive: new THREE.Color(s.color), roughness: 0.6 });
     else if (s.transmission) m = new THREE.MeshStandardMaterial({ color: s.color, roughness: 0.06, metalness: 0, transparent: true, opacity: name === 'glass' ? 0.08 : 0.28, depthWrite: false });
     else m = new THREE.MeshStandardMaterial({ color: s.color, map, roughness: s.rough, metalness: s.metal });
@@ -154,7 +155,7 @@ export class Room {
       const mesh = new THREE.Mesh(geo, mat);
       if (p.t === 'mesh' && !mat.userData.spec.unlit) mat.side = THREE.DoubleSide;
       const spec = data.materials[p.mat];
-      mesh.castShadow = !spec.emit && !spec.transmission && p.layer !== 'exterior' && p.layer !== 'ceiling';
+      mesh.castShadow = !spec.emit && !spec.transmission && !spec.pane && p.layer !== 'exterior' && p.layer !== 'ceiling';
       mesh.receiveShadow = !spec.emit;
       geo.computeBoundingBox();
       mesh.userData = { layer: p.layer, wall: p.wall, comp: p.comp, door: p.door, blind: p.blind, campart: !!p.campart, top: p.z1, zmin: geo.boundingBox.min.z };

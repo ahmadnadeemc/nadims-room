@@ -5,8 +5,8 @@ from contextlib import contextmanager
 S2 = math.sqrt(0.5)
 
 
-def rnd(p):
-    return [round(float(c), 3) for c in p]
+def rnd(p, digits=3):
+    return [round(float(c), digits) for c in p]
 
 
 def rect(x0, x1, y0, y1):
@@ -189,6 +189,8 @@ def _cr(a, b):
 
 
 class Model:
+    digits = 3                                    # decimals kept in mesh coordinates (inches); small objects need more
+
     def __init__(self, P):
         self.P = P
         self.parts = []
@@ -243,7 +245,7 @@ class Model:
         return self.prism(circle(cx, cy, rad, n, ry), z0, z1, mat, layer, **kw)
 
     def mesh(self, v, f, mat, layer, smooth=False, uv=None, **kw):
-        return self._add({"t": "mesh", "v": [rnd(p) for p in v], "f": [list(face) for face in f]},
+        return self._add({"t": "mesh", "v": [rnd(p, self.digits) for p in v], "f": [list(face) for face in f]},
                          mat, layer, dict(kw, smooth=smooth or None, uv=uv))
 
     def quad(self, pts, mat, layer, uv=((0, 0), (1, 0), (1, 1), (0, 1)), **kw):
