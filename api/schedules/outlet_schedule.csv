@@ -1,0 +1,33 @@
+﻿id,type,x_in,y_in,height_in,circuit,serves
+P-E1,power,143.8,14.0,24.0,Essential,desk lights
+P-E2,power,143.8,19.0,24.0,Essential,"chargers, dock"
+P-E3,power,143.8,24.0,24.0,Essential,"chargers, dock"
+P-N1,power,143.8,49.0,24.0,Normal,spare
+P-N2,power,143.8,54.0,24.0,Normal,walking-side spare
+P-N3,power,143.8,59.0,24.0,Normal,PC
+P-N4,power,143.8,72.0,24.0,Normal,PC accessories
+P-N5,power,143.8,77.0,24.0,Normal,content gear
+P-E4,power,97.0,0.2,24.0,Essential,MacBook dock
+P-N6,power,128.0,0.2,24.0,Normal,PS5 Pro
+P-E7,power,143.8,8.0,44.0,Essential,Centre monitor
+P-N15,power,143.8,30.0,44.0,Normal,Left monitor
+P-N16,power,113.0,0.2,44.0,Normal,Right monitor
+P-N17,power,143.8,47.0,11.0,Normal,Walking pad
+P-N7,power,40.0,143.8,52.0,Normal,Television
+P-N8,power,91.0,143.8,47.0,Normal,Aux panel
+P-E5,power,54.0,143.8,17.0,Essential,Router / switch / fibre
+P-N9,power,66.0,143.8,17.0,Normal,Soundbar
+P-N10,power,0.2,43.0,18.0,Normal,"spare, behind-sofa soundbar"
+P-N11,power,0.2,93.0,12.0,Normal,Subwoofer
+P-E6,power,0.2,115.0,18.0,Essential,Library and cove drivers
+P-N12,power,0.2,120.0,56.0,Normal,43in display
+P-N13,power,15.0,0.2,51.0,Normal,Left rear speaker
+P-N14,power,97.0,0.2,73.0,Normal,Right rear speaker
+P-AC,power,0.2,94.1,121.0,"Normal (AC, mains only)",Air conditioner
+D-ENT,entry,143.8,137.0,100.0,,Fibre + inverter feed enter here
+D-ETH1,ethernet,143.8,56.0,16.0,,Desktop
+D-ETH2,ethernet,46.0,143.8,52.0,,Television
+D-ETH3,ethernet,143.8,5.0,16.0,,PS5 Pro
+D-AV1,hdmi,51.0,143.8,52.0,,"TV HDMI plate (TV-1, TV-2, spare)"
+D-AV2,hdmi,62.0,143.8,23.0,,Soundbar HDMI plate
+D-AV3,hdmi,120.9,64.0,26.7,,Desk switching panel

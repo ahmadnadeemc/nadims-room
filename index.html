@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private Founder Studio</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage">
+  <div id="viewport"></div>
+  <div id="frame" hidden><span id="frameinfo"></span></div>
+  <div id="pip" hidden><span>Founder camera</span></div>
+
+  <header id="top">
+    <div class="brand"><b>PRIVATE FOUNDER STUDIO</b><small>Lahore &middot; 12&prime; &times; 12&prime; &times; 11&prime;</small></div>
+    <nav id="modes">
+      <button data-mode="orbit" class="on">Orbit</button>
+      <button data-mode="walk">Walk</button>
+      <button data-mode="top">Plan</button>
+      <button data-mode="wallA">Wall A</button>
+      <button data-mode="wallB">Wall B</button>
+      <button data-mode="wallC">Wall C</button>
+      <button data-mode="wallD">Wall D</button>
+      <button id="ortho" title="Switch between perspective and orthographic projection">Perspective</button>
+    </nav>
+    <button id="panelToggle" title="Show or hide the panel">Panel</button>
+  </header>
+
+  <div id="hint"></div>
+  <div id="info" hidden></div>
+  <div id="status">Loading the model&hellip;</div>
+</div>
+
+<aside id="panel">
+  <nav id="tabs">
+    <button data-tab="views" class="on">Views</button>
+    <button data-tab="light">Light</button>
+    <button data-tab="camera">Camera</button>
+    <button data-tab="layers">Layers</button>
+    <button data-tab="design">Design</button>
+    <button data-tab="drawings">Drawings</button>
+    <button data-tab="report">Report</button>
+  </nav>
+
+  <section data-tab="views">
+    <h3>Workstation posture</h3>
+    <div id="postures" class="grid2"></div>
+    <div id="screenpos" class="grid2" style="margin-top:6px"></div>
+    <h3>Named perspectives</h3>
+    <div id="viewlist" class="list"></div>
+    <h3>Rendered perspectives</h3>
+    <div id="renders" class="thumbs"></div>
+    <h3>Export</h3>
+    <div class="row"><button id="shot">Save PNG</button><button id="glb">Save GLB</button></div>
+    <p class="note">Save PNG captures the current view at three times screen size. Save GLB exports the visible geometry in metres.</p>
+  </section>
+
+  <section data-tab="light" hidden>
+    <h3>Lighting scenes</h3>
+    <div id="presets" class="grid2"></div>
+    <p id="presetnote" class="note"></p>
+    <label class="slider">Exposure <output></output><input id="exposure" type="range" min="-2" max="2" step="0.05" value="0"></label>
+    <h3>Control groups</h3>
+    <div id="groups"></div>
+    <p class="note">The live view approximates bounce light. The Blender renders are the accurate reference.</p>
+  </section>
+
+  <section data-tab="camera" hidden>
+    <h3>Video call simulation</h3>
+    <div class="row"><button id="camview">Look through camera</button><button id="pipbtn">Inset</button></div>
+    <div id="camsliders"></div>
+    <label class="slider">Exposure <output></output><input id="camexposure" type="range" min="-2" max="2" step="0.05" value="0"></label>
+    <label class="slider">Depth of field (f-number, 0 = off) <output></output><input id="fstop" type="range" min="0" max="8" step="0.5" value="0"></label>
+    <label class="check"><input id="guides" type="checkbox" checked> Framing guides</label>
+    <h3>What the client sees</h3>
+    <div id="camreport"></div>
+  </section>
+
+  <section data-tab="layers" hidden>
+    <h3>Architecture</h3>
+    <label class="check"><input id="cutaway" type="checkbox" checked> Auto cutaway (hide walls in front of the camera)</label>
+    <div id="walltoggles" class="grid4"></div>
+    <div id="layertoggles"></div>
+    <h3>Technical layers</h3>
+    <div id="techtoggles"></div>
+    <label class="check"><input id="xray" type="checkbox" checked> Show routes through furniture</label>
+    <h3>Overlays</h3>
+    <label class="check"><input id="dims" type="checkbox"> Dimensions</label>
+    <label class="check"><input id="sound" type="checkbox"> Sound coverage</label>
+    <h3>Rendering quality</h3>
+    <select id="quality"><option value="low">Fast</option><option value="medium" selected>Balanced</option><option value="high">High (shadows + bloom)</option></select>
+  </section>
+
+  <section data-tab="design" hidden>
+    <h3>Options</h3>
+    <div id="options"></div>
+    <h3>Dimensions to tune</h3>
+    <div id="sliders"></div>
+    <label class="check">Wall colour <input id="wallcolor" type="color"></label>
+    <div class="row"><button id="reset">Reset design</button></div>
+    <p id="designnote" class="note">Changes rebuild the model, the drawings and the report together. Measured architecture is fixed.</p>
+  </section>
+
+  <section data-tab="drawings" hidden>
+    <h3>Drawing set (live from this design)</h3>
+    <div id="sheets" class="list"></div>
+    <h3>Schedules</h3>
+    <div id="schedules" class="list"></div>
+  </section>
+
+  <section data-tab="report" hidden>
+    <div id="report"></div>
+  </section>
+</aside>
+
+<dialog id="sheetview">
+  <div class="bar"><b id="sheettitle"></b><span><button id="prevsheet">&larr;</button><button id="nextsheet">&rarr;</button><button id="zoomsheet">Zoom</button><button id="dlsvg">SVG</button><button id="dlpng">PNG</button><button id="closesheet">Close</button></span></div>
+  <div class="scroll"><img id="sheetimg" alt="Architectural drawing sheet"></div>
+</dialog>
+
+<script>window.STUDIO_SITE = {"posture":"sit","pull":0,"renders":["01_isometric.jpg","02_entrance.jpg","03_chair.jpg","04_founder_camera.jpg","05_sofa.jpg","06_cinema.jpg","07_gaming.jpg","08_daytime.jpg","09_evening.jpg","10_workstation.jpg","11_library.jpg","12_standing.jpg","13_walking.jpg","14_screens.jpg","15_arms.jpg","16_ps5.jpg","17_macbook.jpg","18_pc.jpg","19_desk_end.jpg","20_keyboard.jpg","21_plant.jpg"]};</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

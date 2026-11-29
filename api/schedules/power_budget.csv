@@ -1,0 +1,14 @@
+﻿load,watts_estimate,circuit
+"MacBook (charging, working)",70,essential (battery)
+Centre 32in OLED monitor,90,essential (battery)
+"Router, switch, fibre terminal",30,essential (battery)
+Inverter ceiling fan,40,essential (battery)
+Essential LED lighting,60,essential (battery)
+Desktop tower under GPU load,650,normal
+Two side monitors,80,normal
+75in television,230,normal
+PS5 Pro (gaming),230,normal
+32in + 43in auxiliary displays,110,normal
+Soundbar system,60,normal
+Walking pad in use,350,normal
+"Camera, interface, chargers, remaining lights",110,normal
